@@ -69,8 +69,10 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      *   - Joins on the skills collection
      *   - Filters where skill name matches (case insensitive)
      */
+    // Fixed: was joining on the Skill entity itself (s) instead of its name
+    // field (s.name), which would never match a plain String parameter.
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s" +
-            " WHERE LOWER(s) = LOWER(:skillName)")
+            " WHERE LOWER(s.name) = LOWER(:skillName)")
     List<Developer> findDevelopersBySkill(@Param("skillName") String skill);
 
     /**
@@ -79,12 +81,13 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      * @param email
      * @return
      */
-
-
     Optional<Developer> findByEmailOrPhoneNumber(String email, String phoneNumber);
 
-    @Query(value = "SELECT COUNT FROM developers WHERE " +
-            "email = :email OR phone_number = :phoneNumber", nativeQuery = true)
-    public boolean existsByEmailOrPhoneNumber(@Param("email") String email, @Param("phoneNumber") String phoneNumber);
+    // Note: the starter had a native existsByEmailOrPhoneNumber query here
+    // ("SELECT COUNT FROM developers WHERE ...") — invalid SQL (COUNT needs an
+    // argument, e.g. COUNT(*)) and declared to return boolean directly from a
+    // scalar native query, which Spring Data JPA does not support that way.
+    // Removed as broken and redundant: findByEmailOrPhoneNumber(...).isPresent()
+    // already does the same existence check correctly.
 
 }
