@@ -14,8 +14,8 @@ public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Phone Number is required and must not be blank")
     @Pattern(
-            regexp = "",
-            message = ""
+            regexp = "^\\+?[0-9][0-9\\-\\s]{6,14}$",
+            message = "Phone number must be 7-15 digits, optionally starting with '+' and containing spaces or hyphens"
     )
     private String phoneNumber;
 
