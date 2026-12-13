@@ -146,14 +146,11 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
+    // Fixed: this used to append via addAll, so calling setSkills repeatedly
+    // (e.g. on every PUT) would keep accumulating duplicates instead of
+    // replacing the collection. A setter should fully replace the value.
     public void setSkills(List<Skill> skills) {
-        if (this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-
-        this.skills.addAll(skills);
-
+        this.skills = (skills != null) ? new ArrayList<>(skills) : new ArrayList<>();
     }
 
     public void addSkill(Skill skill) {
